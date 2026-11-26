@@ -7,7 +7,7 @@ replicaCount: 1
 
 ingress:
   enabled: true
-  className: traefik
+  className: cilium
   host: staging.example.com
   annotations: {}
 

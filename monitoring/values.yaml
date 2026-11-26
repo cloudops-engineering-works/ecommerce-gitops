@@ -8,7 +8,7 @@ kube-prometheus-stack:
       passwordKey: admin-password
     ingress:
       enabled: true
-      ingressClassName: traefik
+      ingressClassName: cilium
       hosts:
         - grafana.example.com
     additionalDataSources:

@@ -5,7 +5,7 @@ image:
 
 ingress:
   enabled: true
-  className: traefik
+  className: cilium
   host: example.com
   annotations: {}
 

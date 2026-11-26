@@ -28,7 +28,7 @@ migration:
 
 ingress:
   enabled: true
-  className: traefik
+  className: cilium
   host: api.example.com
   annotations: {}
 

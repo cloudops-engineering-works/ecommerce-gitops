@@ -29,7 +29,7 @@ migration:
 
 ingress:
   enabled: true
-  className: traefik
+  className: cilium
   host: api-staging.example.com
   annotations: {}
 
