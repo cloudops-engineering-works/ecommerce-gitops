@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: production-frontend
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/cloudops-engineering-works/ecommerce-infra.git
+      targetRevision: main
+      path: helm/ecommerce-frontend
+      helm:
+        releaseName: ecommerce-frontend
+        valueFiles:
+          - $values/environments/production/frontend-values.yaml
+    - repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
