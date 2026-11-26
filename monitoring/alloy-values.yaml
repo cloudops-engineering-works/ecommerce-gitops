@@ -1,0 +1,145 @@
+alloy:
+  controller:
+    type: daemonset
+  rbac:
+    create: true
+  alloy:
+    mounts:
+      varlog: true
+      dockercontainers: false
+    extraEnv:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 384Mi
+    configMap:
+      create: true
+      content: |-
+        // -------------------------------------------------------------------
+        // Destinations: Loki (logs) and Prometheus Remote Write (metrics)
+        // -------------------------------------------------------------------
+        loki.write "default" {
+          endpoint {
+            url = "http://monitoring-loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+          }
+        }
+
+        prometheus.remote_write "default" {
+          endpoint {
+            url = "http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
+          }
+        }
+
+        // -------------------------------------------------------------------
+        // 1. Kubernetes & Application stdout/console logs (node-scoped)
+        // -------------------------------------------------------------------
+        discovery.kubernetes "pods" {
+          role = "pod"
+          selectors {
+            role  = "pod"
+            field = "spec.nodeName=" + sys.env("NODE_NAME")
+          }
+        }
+
+        discovery.relabel "pod_logs" {
+          targets = discovery.kubernetes.pods.targets
+
+          rule {
+            source_labels = ["__meta_kubernetes_namespace"]
+            target_label  = "namespace"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_name"]
+            target_label  = "pod"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_container_name"]
+            target_label  = "container"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+            target_label  = "app"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_node_name"]
+            target_label  = "node"
+          }
+        }
+
+        loki.source.kubernetes "pod_logs" {
+          targets    = discovery.relabel.pod_logs.output
+          forward_to = [loki.write.default.receiver]
+        }
+
+        // -------------------------------------------------------------------
+        // 2. Host / File-based logs from /var/log/*.log
+        // -------------------------------------------------------------------
+        local.file_match "host_logs" {
+          path_targets = [
+            {
+              __path__ = "/var/log/*.log",
+              job      = "host-files",
+              node     = sys.env("NODE_NAME"),
+            },
+          ]
+        }
+
+        loki.source.file "host_logs" {
+          targets    = local.file_match.host_logs.targets
+          forward_to = [loki.write.default.receiver]
+        }
+
+        // -------------------------------------------------------------------
+        // 3. Metrics: Annotated Kubernetes pods + Alloy self-metrics
+        // -------------------------------------------------------------------
+        discovery.relabel "pod_metrics" {
+          targets = discovery.kubernetes.pods.targets
+
+          rule {
+            source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_scrape"]
+            action        = "keep"
+            regex         = "true"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_path"]
+            action        = "replace"
+            target_label  = "__metrics_path__"
+            regex         = "(.+)"
+          }
+          rule {
+            source_labels = ["__address__", "__meta_kubernetes_pod_annotation_prometheus_io_port"]
+            action        = "replace"
+            regex         = "([^:]+)(?::\\d+)?;(\\d+)"
+            replacement   = "$1:$2"
+            target_label  = "__address__"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_namespace"]
+            target_label  = "namespace"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_name"]
+            target_label  = "pod"
+          }
+        }
+
+        prometheus.scrape "pod_metrics" {
+          targets    = discovery.relabel.pod_metrics.output
+          forward_to = [prometheus.remote_write.default.receiver]
+        }
+
+        prometheus.scrape "alloy_self" {
+          targets = [{
+            __address__ = "127.0.0.1:12345",
+            job         = "grafana-alloy",
+            node        = sys.env("NODE_NAME"),
+          }]
+          forward_to = [prometheus.remote_write.default.receiver]
+        }
