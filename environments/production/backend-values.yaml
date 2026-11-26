@@ -1,3 +1,61 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
   tag: "prod-e5b29d9"
+  pullPolicy: IfNotPresent
+
+server:
+  resources:
+    requests:
+      cpu: 300m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+worker:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 150m
+      memory: 384Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+migration:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: api.example.com
+  annotations: {}
+
+env:
+  APP_ENV: production
+  VENDURE_SERVER_PORT: "3000"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: vendure_prod
+  DB_SCHEMA: public
+  CORS_ORIGINS: "https://example.com"
+  STOREFRONT_URL: "https://example.com"
+  ASSET_URL_PREFIX: "https://api.example.com/assets/"
+
+secretName: ecommerce-backend-secrets
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  size: 10Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

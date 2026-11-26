@@ -1,3 +1,29 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
   tag: "staging-1f8bbfe"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+ingress:
+  enabled: true
+  className: traefik
+  host: staging.example.com
+  annotations: {}
+
+env:
+  VENDURE_SHOP_API_URL: "http://ecommerce-backend.staging.svc.cluster.local/shop-api"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 384Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

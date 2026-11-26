@@ -1,3 +1,58 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
   tag: "staging-732696c"
+  pullPolicy: IfNotPresent
+
+server:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+worker:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+
+migration:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: api-staging.example.com
+  annotations: {}
+
+env:
+  APP_ENV: staging
+  VENDURE_SERVER_PORT: "3000"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: vendure_staging
+  DB_SCHEMA: public
+  CORS_ORIGINS: "https://staging.example.com"
+  STOREFRONT_URL: "https://staging.example.com"
+  ASSET_URL_PREFIX: "https://api-staging.example.com/assets/"
+
+secretName: ecommerce-backend-secrets
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  size: 2Gi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

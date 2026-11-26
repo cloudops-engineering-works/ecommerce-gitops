@@ -1,3 +1,31 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
   tag: "prod-ca9ca11"
+  pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: traefik
+  host: example.com
+  annotations: {}
+
+env:
+  VENDURE_SHOP_API_URL: "http://ecommerce-backend.production.svc.cluster.local/shop-api"
+
+resources:
+  requests:
+    cpu: 150m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
