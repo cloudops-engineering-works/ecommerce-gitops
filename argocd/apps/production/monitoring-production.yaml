@@ -1,26 +1,30 @@
+
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: staging-frontend
+  name: ecommerce-monitoring-production
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
+
   sources:
     - repoURL: https://github.com/cloudops-engineering-works/ecommerce-infra.git
       targetRevision: main
-      path: helm/ecommerce-frontend
+      path: helm/monitoring
       helm:
-        releaseName: ecommerce-frontend
         valueFiles:
-          - $values/environments/staging/frontend-values.yaml
+          - $values/environments/production/monitoring-values.yaml
+
     - repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
       targetRevision: main
       ref: values
+
   destination:
     server: https://kubernetes.default.svc
-    namespace: staging
+    namespace: monitoring-production
+
   syncPolicy:
     automated:
       prune: true

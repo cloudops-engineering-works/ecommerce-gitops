@@ -1,58 +1,40 @@
+
+replicaCount: 1
+
 image:
-  repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
-  tag: "staging-732696c"
+  repository: docker.io/nitace/globallyhub-backend
+  tag: latest
   pullPolicy: IfNotPresent
 
-server:
-  replicaCount: 1
-  resources:
-    requests:
-      cpu: 200m
-      memory: 384Mi
-    limits:
-      cpu: 500m
-      memory: 768Mi
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
 
-worker:
-  enabled: true
-  replicaCount: 1
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: 300m
-      memory: 512Mi
+containerPort: 3000
 
-migration:
-  enabled: true
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
 
-ingress:
-  enabled: true
-  className: cilium
-  host: api-staging.example.com
-  annotations: {}
+probes:
+  readiness:
+    path: /health
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  liveness:
+    path: /health
+    initialDelaySeconds: 60
+    periodSeconds: 20
 
-env:
-  APP_ENV: staging
-  VENDURE_SERVER_PORT: "3000"
-  DB_HOST: postgres
-  DB_PORT: "5432"
-  DB_NAME: vendure_staging
-  DB_SCHEMA: public
-  CORS_ORIGINS: "https://staging.example.com"
-  STOREFRONT_URL: "https://staging.example.com"
-  ASSET_URL_PREFIX: "https://api-staging.example.com/assets/"
+env: []
+envFrom: []
 
-secretName: ecommerce-backend-secrets
-
-persistence:
-  enabled: true
-  accessMode: ReadWriteOnce
-  size: 2Gi
-
-autoscaling:
-  enabled: false
-
-podDisruptionBudget:
-  enabled: false
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

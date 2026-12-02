@@ -1,31 +1,40 @@
+
+replicaCount: 2
+
 image:
-  repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
-  tag: "prod-ca9ca11"
+  repository: docker.io/nitace/globallyhub-frontend
+  tag: latest
   pullPolicy: IfNotPresent
 
-ingress:
-  enabled: true
-  className: cilium
-  host: example.com
-  annotations: {}
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
 
-env:
-  VENDURE_SHOP_API_URL: "http://ecommerce-backend.production.svc.cluster.local/shop-api"
+containerPort: 3000
 
 resources:
   requests:
-    cpu: 150m
+    cpu: 200m
     memory: 256Mi
   limits:
-    cpu: 500m
+    cpu: "1"
     memory: 512Mi
 
-autoscaling:
-  enabled: true
-  minReplicas: 2
-  maxReplicas: 5
-  targetCPUUtilizationPercentage: 75
+probes:
+  readiness:
+    path: /
+    initialDelaySeconds: 20
+    periodSeconds: 10
+  liveness:
+    path: /
+    initialDelaySeconds: 40
+    periodSeconds: 20
 
-podDisruptionBudget:
-  enabled: true
-  minAvailable: 1
+env: []
+envFrom: []
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
