@@ -2,7 +2,7 @@
 replicaCount: 1
 image:
   repository: docker.io/nitace/globallyhub-frontend
-  tag: staging-d1be5f8
+  tag: staging-764679f
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
