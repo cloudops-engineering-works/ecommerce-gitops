@@ -1,0 +1,21 @@
+# Site-specific settings for the shared monitoring stack. Defaults live in
+# the chart (ecommerce-infra, helm/monitoring/values.yaml).
+
+kube-prometheus-stack:
+  grafana:
+    # Login comes from a Secret created by scripts/create-secrets.sh
+    admin:
+      existingSecret: grafana-admin
+      userKey: admin-user
+      passwordKey: admin-password
+
+    ingress:
+      enabled: true
+      ingressClassName: traefik
+      hosts:
+        - grafana.example.com
+
+    grafana.ini:
+      server:
+        domain: grafana.example.com
+        root_url: https://grafana.example.com

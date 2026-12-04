@@ -1,8 +1,7 @@
-
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ecommerce-monitoring-staging
+  name: monitoring
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -15,15 +14,17 @@ spec:
       path: helm/monitoring
       helm:
         valueFiles:
-          - $values/environments/staging/monitoring-values.yaml
+          - $values/environments/platform/monitoring-values.yaml
 
     - repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
       targetRevision: main
       ref: values
 
+  # One stack watches the whole cluster. Logs and metrics carry a namespace
+  # label (staging, production), so one Grafana shows both environments.
   destination:
     server: https://kubernetes.default.svc
-    namespace: monitoring-staging
+    namespace: monitoring
 
   syncPolicy:
     automated:
@@ -31,3 +32,5 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      # kube-prometheus-stack ships CRDs too large for client-side apply
+      - ServerSideApply=true

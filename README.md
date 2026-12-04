@@ -13,27 +13,26 @@ ecommerce-gitops/
 ├── argocd/
 │   ├── apps/
 │   │   ├── platform/
-│   │   │   └── traefik.yaml
+│   │   │   ├── traefik.yaml
+│   │   │   └── monitoring.yaml
 │   │   ├── staging/
 │   │   │   ├── backend-staging.yaml
 │   │   │   ├── frontend-staging.yaml
-│   │   │   └── monitoring-staging.yaml
 │   │   └── production/
 │   │       ├── backend-production.yaml
 │   │       ├── frontend-production.yaml
-│   │       └── monitoring-production.yaml
 │   ├── root-app-platform.yaml
 │   ├── root-app-staging.yaml
 │   └── root-app-production.yaml
 └── environments/
+    ├── platform/
+    │   └── monitoring-values.yaml
     ├── staging/
     │   ├── backend-values.yaml
-    │   ├── frontend-values.yaml
-    │   └── monitoring-values.yaml
+    │   └── frontend-values.yaml
     └── production/
         ├── backend-values.yaml
-        ├── frontend-values.yaml
-        └── monitoring-values.yaml
+        └── frontend-values.yaml
 ```
 
 ## Deployment Architecture
@@ -46,10 +45,13 @@ Argo CD uses two independent root applications:
 | Production | `main` | `argocd/apps/production` |
 | Platform (shared) | `main` | `argocd/apps/platform` |
 
-Each environment deploys three applications:
+Each environment deploys two applications:
 
 - E-Commerce backend
 - E-Commerce frontend
+
+The platform root deploys what both environments share: Traefik (ingress)
+and the monitoring stack.
 - Monitoring stack
 
 The child applications reference Helm charts from the infrastructure repository and environment-specific values from this repository.
@@ -72,12 +74,10 @@ Argo CD automated synchronization is configured with:
 
 Staging and production use separate namespaces and values files.
 
-Monitoring uses separate namespaces:
-
-- `monitoring-staging`
-- `monitoring-production`
-
-Alloy log collection is configured to collect application pod logs from the corresponding environment namespace.
+Monitoring is one shared stack in the `monitoring` namespace (Grafana,
+Prometheus, Loki, Alloy), managed by the platform root app. Alloy collects
+pod logs from every namespace and labels each line with its `namespace`, so
+Grafana filters staging and production with the same dashboards.
 
 ## Validation
 
