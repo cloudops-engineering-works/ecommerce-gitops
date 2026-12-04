@@ -28,7 +28,9 @@ probes:
 env:
   - name: VENDURE_SHOP_API_URL
     value: http://ecommerce-backend-staging.staging.svc.cluster.local:3000/shop-api
-envFrom: []
+envFrom:
+  - secretRef:
+      name: ecommerce-frontend-secrets
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []

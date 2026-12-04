@@ -25,8 +25,18 @@ probes:
     path: /health
     initialDelaySeconds: 60
     periodSeconds: 20
-env: []
-envFrom: []
+# Non-secret settings. Credentials and DB connection details come from the
+# Secret below, created by scripts/create-secrets.sh in the infra repo.
+env:
+  - name: APP_ENV
+    value: staging
+  - name: STOREFRONT_URL
+    value: https://shop-staging.example.com
+  - name: ASSET_URL_PREFIX
+    value: https://shop-staging.example.com/assets/
+envFrom:
+  - secretRef:
+      name: ecommerce-backend-secrets
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []
