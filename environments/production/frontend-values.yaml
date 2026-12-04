@@ -2,7 +2,7 @@
 replicaCount: 2
 image:
   repository: docker.io/nitace/globallyhub-frontend
-  tag: prod-9e3447c
+  tag: prod-2645097
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
