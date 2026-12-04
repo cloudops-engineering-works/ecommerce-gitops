@@ -42,7 +42,7 @@ Argo CD uses two independent root applications:
 
 | Environment | Git branch | Root application path |
 |---|---|---|
-| Staging | `develop` | `argocd/apps/staging` |
+| Staging | `main` | `argocd/apps/staging` |
 | Production | `main` | `argocd/apps/production` |
 | Platform (shared) | `main` | `argocd/apps/platform` |
 

@@ -18,7 +18,7 @@ spec:
           - $values/environments/staging/monitoring-values.yaml
 
     - repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
-      targetRevision: develop
+      targetRevision: main
       ref: values
 
   destination:

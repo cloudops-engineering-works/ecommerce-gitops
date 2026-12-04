@@ -11,7 +11,7 @@ spec:
 
   source:
     repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
-    targetRevision: develop
+    targetRevision: main
     path: argocd/apps/staging
 
   destination:
