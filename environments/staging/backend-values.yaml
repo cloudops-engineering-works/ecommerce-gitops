@@ -1,18 +1,14 @@
 
 replicaCount: 1
-
 image:
   repository: docker.io/nitace/globallyhub-backend
-  tag: latest
+  tag: staging-5972c68
   pullPolicy: IfNotPresent
-
 service:
   type: ClusterIP
   port: 3000
   targetPort: 3000
-
 containerPort: 3000
-
 resources:
   requests:
     cpu: 100m
@@ -20,7 +16,6 @@ resources:
   limits:
     cpu: 500m
     memory: 512Mi
-
 probes:
   readiness:
     path: /health
@@ -30,10 +25,8 @@ probes:
     path: /health
     initialDelaySeconds: 60
     periodSeconds: 20
-
 env: []
 envFrom: []
-
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []
