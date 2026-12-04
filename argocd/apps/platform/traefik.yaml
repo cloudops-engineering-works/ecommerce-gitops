@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: 41.5.0
+    helm:
+      valuesObject:
+        # The ALB forwards plain HTTP to NodePort 30080 on every worker. Keep
+        # it in step with ingress_node_port in terraform/environments/production.
+        deployment:
+          kind: Deployment
+          replicas: 3
+        service:
+          spec:
+            type: NodePort
+        ports:
+          web:
+            nodePort: 30080
+            forwardedHeaders:
+              # Trust X-Forwarded-* only from inside the VPC (the ALB)
+              trustedIPs:
+                - 10.0.0.0/16
+          websecure:
+            # TLS ends at the ALB, so the HTTPS entrypoint is not exposed
+            expose:
+              default: false
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: traefik
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

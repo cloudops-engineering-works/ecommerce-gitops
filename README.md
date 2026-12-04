@@ -12,6 +12,8 @@ It follows a GitOps approach: Kubernetes application state is declared in Git, a
 ecommerce-gitops/
 ├── argocd/
 │   ├── apps/
+│   │   ├── platform/
+│   │   │   └── traefik.yaml
 │   │   ├── staging/
 │   │   │   ├── backend-staging.yaml
 │   │   │   ├── frontend-staging.yaml
@@ -20,6 +22,7 @@ ecommerce-gitops/
 │   │       ├── backend-production.yaml
 │   │       ├── frontend-production.yaml
 │   │       └── monitoring-production.yaml
+│   ├── root-app-platform.yaml
 │   ├── root-app-staging.yaml
 │   └── root-app-production.yaml
 └── environments/
@@ -41,6 +44,7 @@ Argo CD uses two independent root applications:
 |---|---|---|
 | Staging | `develop` | `argocd/apps/staging` |
 | Production | `main` | `argocd/apps/production` |
+| Platform (shared) | `main` | `argocd/apps/platform` |
 
 Each environment deploys three applications:
 

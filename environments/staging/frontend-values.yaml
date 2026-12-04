@@ -7,8 +7,8 @@ image:
 service:
   type: ClusterIP
   port: 3000
-  targetPort: 3000
-containerPort: 3000
+  targetPort: 3001
+containerPort: 3001
 resources:
   requests:
     cpu: 100m
@@ -18,16 +18,22 @@ resources:
     memory: 256Mi
 probes:
   readiness:
-    path: /
+    path: /api/health
     initialDelaySeconds: 20
     periodSeconds: 10
   liveness:
-    path: /
+    path: /api/health
     initialDelaySeconds: 40
     periodSeconds: 20
-env: []
+env:
+  - name: VENDURE_SHOP_API_URL
+    value: http://ecommerce-backend-staging.staging.svc.cluster.local:3000/shop-api
 envFrom: []
 podAnnotations: {}
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+ingress:
+  enabled: true
+  host: shop-staging.example.com

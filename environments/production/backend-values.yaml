@@ -31,3 +31,10 @@ podAnnotations: {}
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+# Only product images are public; the storefront reaches the API through the Service
+ingress:
+  enabled: true
+  host: shop.example.com
+  paths:
+    - path: /assets
