@@ -2,7 +2,7 @@
 replicaCount: 1
 image:
   repository: docker.io/nitace/globallyhub-frontend
-  tag: staging-92adc30
+  tag: staging-eee77d4
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
@@ -35,7 +35,6 @@ podAnnotations: {}
 nodeSelector: {}
 tolerations: []
 affinity: {}
-
 ingress:
   enabled: true
   host: shop-staging.example.com
