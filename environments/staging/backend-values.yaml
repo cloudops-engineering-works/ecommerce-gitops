@@ -1,50 +1,18 @@
-
-replicaCount: 1
 image:
-  repository: docker.io/nitace/globallyhub-backend
-  tag: staging-5972c68
-  pullPolicy: IfNotPresent
-service:
-  type: ClusterIP
-  port: 3000
-  targetPort: 3000
-containerPort: 3000
-resources:
-  requests:
-    cpu: 100m
-    memory: 256Mi
-  limits:
-    cpu: 500m
-    memory: 512Mi
-probes:
-  readiness:
-    path: /health
-    initialDelaySeconds: 30
-    periodSeconds: 10
-  liveness:
-    path: /health
-    initialDelaySeconds: 60
-    periodSeconds: 20
-# Non-secret settings. Credentials and DB connection details come from the
-# Secret below, created by scripts/create-secrets.sh in the infra repo.
-env:
-  - name: APP_ENV
-    value: staging
-  - name: STOREFRONT_URL
-    value: https://shop-staging.example.com
-  - name: ASSET_URL_PREFIX
-    value: https://shop-staging.example.com/assets/
-envFrom:
-  - secretRef:
-      name: ecommerce-backend-secrets
-podAnnotations: {}
-nodeSelector: {}
-tolerations: []
-affinity: {}
+  repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
+  tag: "staging-732696c"
 
-# Only product images are public; the storefront reaches the API through the Service
-ingress:
-  enabled: true
-  host: shop-staging.example.com
-  paths:
-    - path: /assets
+api:
+  replicaCount: 1
+
+worker:
+  replicaCount: 1
+
+config:
+  APP_ENV: staging
+  DB_NAME: ecommerce_staging
+  DB_USERNAME: ecommerce_staging
+  DB_APPLICATION_NAME: ecommerce-backend-staging
+
+podDisruptionBudget:
+  enabled: false

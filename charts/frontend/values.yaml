@@ -1,0 +1,54 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+existingSecret: ecommerce-frontend-secret
+
+serviceAccountName: ecommerce-frontend
+
+service:
+  port: 3001
+
+config:
+  NODE_ENV: production
+  PORT: "3001"
+  HOSTNAME: "0.0.0.0"
+  NEXT_TELEMETRY_DISABLED: "1"
+  VENDURE_CHANNEL_TOKEN: "__default_channel__"
+  VENDURE_REQUEST_TIMEOUT_MS: "10000"
+  AUTH_COOKIE_SECURE: "false"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+ingress:
+  enabled: false
+  host: ""

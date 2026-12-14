@@ -1,41 +1,12 @@
-
-replicaCount: 2
 image:
-  repository: docker.io/nitace/globallyhub-frontend
-  tag: prod-2645097
-  pullPolicy: IfNotPresent
-service:
-  type: ClusterIP
-  port: 3000
-  targetPort: 3001
-containerPort: 3001
-resources:
-  requests:
-    cpu: 200m
-    memory: 256Mi
-  limits:
-    cpu: "1"
-    memory: 512Mi
-probes:
-  readiness:
-    path: /api/health
-    initialDelaySeconds: 20
-    periodSeconds: 10
-  liveness:
-    path: /api/health
-    initialDelaySeconds: 40
-    periodSeconds: 20
-env:
-  - name: VENDURE_SHOP_API_URL
-    value: http://ecommerce-backend-production.production.svc.cluster.local:3000/shop-api
-envFrom:
-  - secretRef:
-      name: ecommerce-frontend-secrets
-podAnnotations: {}
-nodeSelector: {}
-tolerations: []
-affinity: {}
+  repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
+  tag: "prod-ca9ca11"
 
-ingress:
+replicaCount: 3
+
+config:
+  VENDURE_SHOP_API_URL: http://ecommerce-backend-api.production.svc.cluster.local:3000/shop-api
+
+podDisruptionBudget:
   enabled: true
-  host: shop.example.com
+  maxUnavailable: 1

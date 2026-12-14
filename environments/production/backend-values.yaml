@@ -1,50 +1,19 @@
-
-replicaCount: 2
 image:
-  repository: docker.io/nitace/globallyhub-backend
-  tag: prod-7e8b865
-  pullPolicy: IfNotPresent
-service:
-  type: ClusterIP
-  port: 3000
-  targetPort: 3000
-containerPort: 3000
-resources:
-  requests:
-    cpu: 250m
-    memory: 512Mi
-  limits:
-    cpu: "1"
-    memory: 1Gi
-probes:
-  readiness:
-    path: /health
-    initialDelaySeconds: 30
-    periodSeconds: 10
-  liveness:
-    path: /health
-    initialDelaySeconds: 60
-    periodSeconds: 20
-# Non-secret settings. Credentials and DB connection details come from the
-# Secret below, created by scripts/create-secrets.sh in the infra repo.
-env:
-  - name: APP_ENV
-    value: production
-  - name: STOREFRONT_URL
-    value: https://shop.example.com
-  - name: ASSET_URL_PREFIX
-    value: https://shop.example.com/assets/
-envFrom:
-  - secretRef:
-      name: ecommerce-backend-secrets
-podAnnotations: {}
-nodeSelector: {}
-tolerations: []
-affinity: {}
+  repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
+  tag: "prod-e5b29d9"
 
-# Only product images are public; the storefront reaches the API through the Service
-ingress:
+api:
+  replicaCount: 3
+
+worker:
+  replicaCount: 2
+
+config:
+  APP_ENV: production
+  DB_NAME: ecommerce_production
+  DB_USERNAME: ecommerce_production
+  DB_APPLICATION_NAME: ecommerce-backend-production
+
+podDisruptionBudget:
   enabled: true
-  host: shop.example.com
-  paths:
-    - path: /assets
+  maxUnavailable: 1

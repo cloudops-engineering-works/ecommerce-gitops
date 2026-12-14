@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-network-security-staging
+  namespace: argocd
+spec:
+  project: ecommerce
+
+  source:
+    repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
+    targetRevision: main
+    path: charts/network-security
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+
+  syncPolicy:
+    syncOptions:
+      - PruneLast=true

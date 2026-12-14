@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ecommerce-backend
+description: Vendure ecommerce API, worker and database migrations
+type: application
+version: 0.1.0
+appVersion: "3.8.2"

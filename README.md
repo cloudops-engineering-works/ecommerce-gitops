@@ -1,107 +1,63 @@
-# E-Commerce GitOps Repository
+# Ecommerce GitOps
 
-## Overview
+Declarative Kubernetes configuration for the AWS three-tier
+ecommerce home lab.
 
-This repository manages the staging and production Kubernetes deployments of the e-commerce application using Argo CD.
+## Architecture
 
-It follows a GitOps approach: Kubernetes application state is declared in Git, and Argo CD continuously reconciles the cluster with the desired configuration.
+- Three-node self-managed Kubernetes cluster
+- External three-node PostgreSQL Patroni cluster
+- Traefik ingress controller behind AWS ALB
+- Argo CD App of Apps
+- Vendure API and background workers
+- Next.js storefront
+- Prometheus, Grafana, Loki and Alloy
 
-## Repository Structure
+## Repository layout
 
-```text
-ecommerce-gitops/
-├── argocd/
-│   ├── apps/
-│   │   ├── platform/
-│   │   │   ├── traefik.yaml
-│   │   │   └── monitoring.yaml
-│   │   ├── staging/
-│   │   │   ├── backend-staging.yaml
-│   │   │   ├── frontend-staging.yaml
-│   │   └── production/
-│   │       ├── backend-production.yaml
-│   │       ├── frontend-production.yaml
-│   ├── root-app-platform.yaml
-│   ├── root-app-staging.yaml
-│   └── root-app-production.yaml
-└── environments/
-    ├── platform/
-    │   └── monitoring-values.yaml
-    ├── staging/
-    │   ├── backend-values.yaml
-    │   └── frontend-values.yaml
-    └── production/
-        ├── backend-values.yaml
-        └── frontend-values.yaml
-```
-
-## Deployment Architecture
-
-Argo CD uses two independent root applications:
-
-| Environment | Git branch | Root application path |
-|---|---|---|
-| Staging | `main` | `argocd/apps/staging` |
-| Production | `main` | `argocd/apps/production` |
-| Platform (shared) | `main` | `argocd/apps/platform` |
-
-Each environment deploys two applications:
-
-- E-Commerce backend
-- E-Commerce frontend
-
-The platform root deploys what both environments share: Traefik (ingress)
-and the monitoring stack.
-- Monitoring stack
-
-The child applications reference Helm charts from the infrastructure repository and environment-specific values from this repository.
-
-## Repositories
-
-- Application repository: `https://github.com/cloudops-engineering-works/ecommerce-backend` and the corresponding frontend repository.
-- Infrastructure repository: `https://github.com/cloudops-engineering-works/ecommerce-infra`
-- GitOps repository: `https://github.com/cloudops-engineering-works/ecommerce-gitops`
-
-## Synchronization Policy
-
-Argo CD automated synchronization is configured with:
-
-- `prune: true` — removes resources no longer declared in Git.
-- `selfHeal: true` — reconciles manual cluster changes back to Git state.
-- `CreateNamespace=true` — allows application namespaces to be created automatically.
-
-## Environment Separation
-
-Staging and production use separate namespaces and values files.
-
-Monitoring is one shared stack in the `monitoring` namespace (Grafana,
-Prometheus, Loki, Alloy), managed by the platform root app. Alloy collects
-pod logs from every namespace and labels each line with its `namespace`, so
-Grafana filters staging and production with the same dashboards.
+- bootstrap/: Argo CD configuration and AppProjects
+- applications/: Argo CD Applications
+- charts/: Application Helm charts
+- environments/: Staging and production overrides
+- platform/: Shared platform configuration
+- scripts/: Validation and deployment automation
 
 ## Validation
 
-The following local validations have been completed:
+Run:
 
-- YAML syntax validation for all 14 YAML files.
-- Helm rendering for all six environment/chart combinations.
+    bash scripts/validate.sh
 
-These checks validate repository configuration and rendered manifests. They do not confirm a live Kubernetes deployment.
+Validation does not require an AWS account or Kubernetes cluster.
+Upstream chart downloads require internet access.
 
-## Deployment Prerequisites
+## Continuous delivery
 
-Before enabling live synchronization:
+Backend and frontend CI/CD pipelines publish validated images
+to GHCR and update the environment-specific image references.
 
-1. Configure valid AWS credentials and provision the infrastructure.
-2. Install and configure Canonical Kubernetes.
-3. Install Argo CD.
-4. Push the required branches to GitHub.
-5. Ensure the infrastructure repository's Helm charts are available on its referenced branch.
-6. Verify the container image names, ports, and health-check endpoints.
-7. Apply the appropriate root application manifest.
+Argo CD reconciles the desired Kubernetes state.
 
-## Important Notes
+Application synchronization is initially manual.
 
-Production and staging are separate GitOps environments. Changes should be reviewed and committed to the appropriate branch before Argo CD synchronizes them.
+## Security
 
-No live deployment is claimed by the local validation results.
+Never commit credentials, Kubernetes Secrets, private keys,
+AWS session credentials or generated kubeconfig files.
+
+Runtime credentials must be provisioned separately.
+
+## Deployment
+
+Deployment is blocked until infrastructure provisioning,
+database initialization, workload credentials, replacement
+container images and cross-repository validation are complete.
+
+## Availability
+
+Production application workloads use multiple replicas.
+
+Monitoring and Argo CD are intentionally single-instance
+installations to conserve home lab resources.
+
+Local monitoring storage is not replicated.

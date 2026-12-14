@@ -1,40 +1,11 @@
+image:
+  repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
+  tag: "staging-1f8bbfe"
 
 replicaCount: 1
-image:
-  repository: docker.io/nitace/globallyhub-frontend
-  tag: staging-eee77d4
-  pullPolicy: IfNotPresent
-service:
-  type: ClusterIP
-  port: 3000
-  targetPort: 3001
-containerPort: 3001
-resources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  limits:
-    cpu: 500m
-    memory: 256Mi
-probes:
-  readiness:
-    path: /api/health
-    initialDelaySeconds: 20
-    periodSeconds: 10
-  liveness:
-    path: /api/health
-    initialDelaySeconds: 40
-    periodSeconds: 20
-env:
-  - name: VENDURE_SHOP_API_URL
-    value: http://ecommerce-backend-staging.staging.svc.cluster.local:3000/shop-api
-envFrom:
-  - secretRef:
-      name: ecommerce-frontend-secrets
-podAnnotations: {}
-nodeSelector: {}
-tolerations: []
-affinity: {}
-ingress:
-  enabled: true
-  host: shop-staging.example.com
+
+config:
+  VENDURE_SHOP_API_URL: http://ecommerce-backend-api.staging.svc.cluster.local:3000/shop-api
+
+podDisruptionBudget:
+  enabled: false
