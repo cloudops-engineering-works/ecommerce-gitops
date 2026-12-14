@@ -8,6 +8,7 @@ configs:
     server.insecure: false
 
   cm:
+    application.resourceTrackingMethod: annotation
     admin.enabled: true
     timeout.reconciliation: 180s
 

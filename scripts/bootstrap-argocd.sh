@@ -53,6 +53,16 @@ for namespace in argocd traefik monitoring staging production; do
     kubectl apply -f -
 done
 
+# Enforce application namespace security.
+for namespace in staging production; do
+  kubectl label namespace "$namespace" \
+    pod-security.kubernetes.io/enforce=restricted \
+    pod-security.kubernetes.io/enforce-version=v1.36 \
+    pod-security.kubernetes.io/audit=restricted \
+    pod-security.kubernetes.io/warn=restricted \
+    --overwrite
+done
+
 helm repo add argo \
   https://argoproj.github.io/argo-helm
 

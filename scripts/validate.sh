@@ -30,6 +30,18 @@ for environment in staging production; do
   done
 done
 
+echo "===== NETWORK SECURITY ====="
+
+helm lint charts/network-security --strict
+
+for environment in staging production; do
+  helm template ecommerce-network-security \
+    charts/network-security \
+    --namespace "$environment" \
+    --kube-version 1.36.0 \
+    > ".rendered/$environment-network-security.yaml"
+done
+
 echo "===== PLATFORM REPOSITORIES ====="
 
 helm repo add argo \

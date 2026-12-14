@@ -4,8 +4,8 @@ deployment:
 
 service:
   enabled: true
-  type: NodePort
   spec:
+    type: NodePort
     externalTrafficPolicy: Local
 
 ports:

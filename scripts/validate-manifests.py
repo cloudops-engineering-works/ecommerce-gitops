@@ -36,6 +36,13 @@ def load(path):
     )
 
 
+
+# Treat the YAML value indicator as a string scalar.
+UniqueLoader.add_constructor(
+    "tag:yaml.org,2002:value",
+    yaml.SafeLoader.construct_scalar,
+)
+
 def documents(path):
     return [
         doc for doc in yaml.load_all(
