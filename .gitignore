@@ -1,0 +1,25 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local secrets and credentials
+secrets/
+.secrets/
+*.pem
+*.key
+*.crt
+*.kubeconfig
+kubeconfig*
+
+# Generated Kubernetes manifests
+.rendered/
+generated/
+
+# Helm packages
+*.tgz
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store

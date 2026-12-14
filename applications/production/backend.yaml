@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-backend-production
+  namespace: argocd
+spec:
+  project: ecommerce
+
+  source:
+    repoURL: https://github.com/cloudops-engineering-works/ecommerce-gitops.git
+    targetRevision: main
+    path: charts/backend
+    helm:
+      releaseName: ecommerce-backend
+      valueFiles:
+        - ../../environments/production/backend-values.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+
+  syncPolicy:
+    syncOptions:
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=false
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 2m

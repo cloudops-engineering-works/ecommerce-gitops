@@ -1,0 +1,54 @@
+deployment:
+  enabled: true
+  kind: DaemonSet
+
+service:
+  enabled: true
+  type: NodePort
+  spec:
+    externalTrafficPolicy: Local
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    nodePort: 30080
+    expose:
+      default: true
+
+  websecure:
+    expose:
+      default: false
+
+additionalArguments:
+  - "--ping=true"
+  - "--ping.entrypoint=web"
+
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesCRD:
+    enabled: true
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+api:
+  dashboard: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    service:
+      enabled: true
+    serviceMonitor:
+      enabled: false
