@@ -1,12 +1,9 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
-  tag: "prod-ca9ca11"
-
+  tag: "production-58c6904344175bc0c0015108bc1edba1e79b2307"
 replicaCount: 3
-
 config:
   VENDURE_SHOP_API_URL: http://ecommerce-backend-api.production.svc.cluster.local:3000/shop-api
-
 podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
