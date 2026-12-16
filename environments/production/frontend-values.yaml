@@ -7,3 +7,6 @@ config:
 podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
+
+imagePullSecrets:
+  - name: ghcr-pull-secret

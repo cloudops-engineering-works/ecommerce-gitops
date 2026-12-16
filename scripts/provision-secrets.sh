@@ -56,6 +56,51 @@ DB_HOST="$(jq -er \
 TEMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
+# Generate private GHCR authentication locally.
+# Credentials are never committed or passed as CLI arguments.
+
+python3 - "$TEMP_DIR/ghcr-config.json" <<'GHCR_PY'
+import base64
+import getpass
+import json
+import os
+import sys
+
+with open("/dev/tty", "r+") as tty:
+    tty.write("GitHub username: ")
+    tty.flush()
+    username = tty.readline().strip()
+
+token = getpass.getpass("GHCR read:packages PAT: ")
+
+if not username or not token:
+    raise SystemExit("GHCR credentials are required")
+
+auth = base64.b64encode(
+    f"{username}:{token}".encode()
+).decode()
+
+config = {
+    "auths": {
+        "ghcr.io": {
+            "auth": auth
+        }
+    }
+}
+
+fd = os.open(
+    sys.argv[1],
+    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+    0o600
+)
+
+with os.fdopen(fd, "w") as file:
+    json.dump(config, file)
+
+print("[PASS] Temporary GHCR configuration prepared")
+GHCR_PY
+
+
 read_secret() {
   local path="$SECRET_DIR/$1"
   test -s "$path"
@@ -67,6 +112,16 @@ for environment in staging production; do
   echo "[CONFIGURE] $environment"
 
   kubectl get namespace "$environment" >/dev/null
+
+  kubectl -n "$environment" create secret generic \
+    ghcr-pull-secret \
+    --type=kubernetes.io/dockerconfigjson \
+    --from-file=".dockerconfigjson=$TEMP_DIR/ghcr-config.json" \
+    --dry-run=client -o yaml |
+    kubectl apply --server-side -f -
+
+  echo "[PASS] $environment GHCR pull secret provisioned"
+
 
   BUCKET="$(jq -er --arg env "$environment" \
     '.application_asset_buckets.value[$env]' \
