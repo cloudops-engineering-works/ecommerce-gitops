@@ -1,3 +1,8 @@
+global:
+  dnsService: coredns
+  dnsNamespace: kube-system
+  clusterDomain: cluster.local
+
 fullnameOverride: loki
 
 deploymentMode: SingleBinary
