@@ -20,9 +20,12 @@ ports:
 additionalArguments:
 - --ping=true
 - --ping.entrypoint=web
+- --providers.kubernetesingress.ingressendpoint.hostname=ecommerce-lab-alb-329742373.eu-north-1.elb.amazonaws.com
 providers:
   kubernetesIngress:
     enabled: true
+    publishedService:
+      enabled: false
   kubernetesCRD:
     enabled: true
 ingressClass:
