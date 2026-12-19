@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
-  tag: "production-4453f9a22a331fd1a4837d50e5f2aeb78692a199"
+  tag: "production-b1ed99415be52b1e95f18206736a82effacbf95d"
 api:
   replicaCount: 3
 worker:
@@ -13,6 +13,5 @@ config:
 podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
-
 imagePullSecrets:
   - name: ghcr-pull-secret
