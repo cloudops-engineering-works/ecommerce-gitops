@@ -1,21 +1,16 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
-  tag: "staging-732696c"
-
+  tag: "staging-4453f9a22a331fd1a4837d50e5f2aeb78692a199"
 api:
   replicaCount: 1
-
 worker:
   replicaCount: 1
-
 config:
   APP_ENV: staging
   DB_NAME: ecommerce_staging
   DB_USERNAME: ecommerce_staging
   DB_APPLICATION_NAME: ecommerce-backend-staging
-
 podDisruptionBudget:
   enabled: false
-
 imagePullSecrets:
   - name: ghcr-pull-secret
