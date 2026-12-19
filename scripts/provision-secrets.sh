@@ -66,10 +66,7 @@ import json
 import os
 import sys
 
-with open("/dev/tty", "r+") as tty:
-    tty.write("GitHub username: ")
-    tty.flush()
-    username = tty.readline().strip()
+username = getpass.getpass("GitHub username: ").strip()
 
 token = getpass.getpass("GHCR read:packages PAT: ")
 
