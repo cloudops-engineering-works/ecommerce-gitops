@@ -47,3 +47,9 @@ metrics:
       enabled: true
     serviceMonitor:
       enabled: false
+
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 0
