@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
-  tag: "staging-00ed325c3345fdc3654261d88d043d86b1f7c770"
+  tag: "staging-6e2cd7025752d7745883dc284ee8f671d9765133"
 replicaCount: 1
 config:
   VENDURE_SHOP_API_URL: http://ecommerce-backend-api.staging.svc.cluster.local:3000/shop-api
