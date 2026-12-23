@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-frontend
-  tag: production-58c6904344175bc0c0015108bc1edba1e79b2307
+  tag: production-1b32eb1a67beeb1b4f6885eafbe696fad1f090d6
 replicaCount: 3
 config:
   VENDURE_SHOP_API_URL: http://ecommerce-backend-api.production.svc.cluster.local:3000/shop-api
@@ -8,7 +8,7 @@ podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
 imagePullSecrets:
-- name: ghcr-pull-secret
+  - name: ghcr-pull-secret
 ingress:
   enabled: true
   host: ecommerce-lab-alb-329742373.eu-north-1.elb.amazonaws.com
