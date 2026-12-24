@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
-  tag: "staging-a9bd5e53e4b3ef09e07922aba06a3be2cb751e34"
+  tag: "staging-72708689ee3b06f35aabe809a6eea388e5c02c54"
 api:
   replicaCount: 1
 worker:
