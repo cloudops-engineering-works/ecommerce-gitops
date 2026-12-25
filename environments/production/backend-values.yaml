@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/cloudops-engineering-works/ecommerce-backend
-  tag: "production-ada102dbd2444fc871ab0e6051a64aedd5c7df2c"
+  tag: "production-89472c29b91e4c2dd5ab9dbc5a14df7b48486a36"
 api:
   replicaCount: 3
 worker:
